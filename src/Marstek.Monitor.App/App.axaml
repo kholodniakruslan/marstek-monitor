@@ -1,0 +1,125 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Marstek.Monitor.App.Controls"
+             x:Class="Marstek.Monitor.App.App"
+             RequestedThemeVariant="Default">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Dark">
+                    <Color x:Key="BgColor">#0F1318</Color>
+                    <Color x:Key="SurfaceColor">#181D24</Color>
+                    <Color x:Key="SurfaceAltColor">#212832</Color>
+                    <Color x:Key="BorderColor">#2A323C</Color>
+                    <Color x:Key="TextColor">#E8ECF1</Color>
+                    <Color x:Key="MutedColor">#9AA4B2</Color>
+                    <Color x:Key="TrackColor">#262E38</Color>
+                    <Color x:Key="GoodColor">#3DDC97</Color>
+                    <Color x:Key="WarnColor">#F5B83D</Color>
+                    <Color x:Key="BadColor">#FF6B6B</Color>
+                    <Color x:Key="ChargingColor">#5AB0FF</Color>
+                    <Color x:Key="OfflineColor">#7A8493</Color>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                    <Color x:Key="BgColor">#F3F5F8</Color>
+                    <Color x:Key="SurfaceColor">#FFFFFF</Color>
+                    <Color x:Key="SurfaceAltColor">#ECEFF4</Color>
+                    <Color x:Key="BorderColor">#DCE1E8</Color>
+                    <Color x:Key="TextColor">#141A22</Color>
+                    <Color x:Key="MutedColor">#566070</Color>
+                    <Color x:Key="TrackColor">#E3E8EF</Color>
+                    <Color x:Key="GoodColor">#0F8F5F</Color>
+                    <Color x:Key="WarnColor">#A86A00</Color>
+                    <Color x:Key="BadColor">#C62D2D</Color>
+                    <Color x:Key="ChargingColor">#1565C0</Color>
+                    <Color x:Key="OfflineColor">#6B7482</Color>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+            <SolidColorBrush x:Key="BgBrush" Color="{DynamicResource BgColor}" />
+            <SolidColorBrush x:Key="SurfaceBrush" Color="{DynamicResource SurfaceColor}" />
+            <SolidColorBrush x:Key="SurfaceAltBrush" Color="{DynamicResource SurfaceAltColor}" />
+            <SolidColorBrush x:Key="BorderBrush2" Color="{DynamicResource BorderColor}" />
+            <SolidColorBrush x:Key="TextBrush" Color="{DynamicResource TextColor}" />
+            <SolidColorBrush x:Key="MutedBrush" Color="{DynamicResource MutedColor}" />
+            <SolidColorBrush x:Key="TrackBrush" Color="{DynamicResource TrackColor}" />
+            <SolidColorBrush x:Key="GoodBrush" Color="{DynamicResource GoodColor}" />
+            <SolidColorBrush x:Key="WarnBrush" Color="{DynamicResource WarnColor}" />
+            <SolidColorBrush x:Key="BadBrush" Color="{DynamicResource BadColor}" />
+            <SolidColorBrush x:Key="ChargingBrush" Color="{DynamicResource ChargingColor}" />
+            <SolidColorBrush x:Key="OfflineBrush" Color="{DynamicResource OfflineColor}" />
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+
+        <Style Selector="Window">
+            <Setter Property="Background" Value="{DynamicResource BgBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+
+        <Style Selector="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
+        <Style Selector="TextBlock.muted">
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="TextBlock.num">
+            <Setter Property="FontFeatures" Value="tnum" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush2}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Padding" Value="16" />
+        </Style>
+
+        <!-- ring colours by state -->
+        <Style Selector="c|ChargeRing">
+            <Setter Property="TrackBrush" Value="{DynamicResource TrackBrush}" />
+            <Setter Property="RingBrush" Value="{DynamicResource OfflineBrush}" />
+        </Style>
+        <Style Selector="c|ChargeRing.good"><Setter Property="RingBrush" Value="{DynamicResource GoodBrush}" /></Style>
+        <Style Selector="c|ChargeRing.warn"><Setter Property="RingBrush" Value="{DynamicResource WarnBrush}" /></Style>
+        <Style Selector="c|ChargeRing.bad"><Setter Property="RingBrush" Value="{DynamicResource BadBrush}" /></Style>
+        <Style Selector="c|ChargeRing.charging"><Setter Property="RingBrush" Value="{DynamicResource ChargingBrush}" /></Style>
+        <Style Selector="c|ChargeRing.offline"><Setter Property="RingBrush" Value="{DynamicResource OfflineBrush}" /></Style>
+
+        <Style Selector="Ellipse.dot"><Setter Property="Fill" Value="{DynamicResource OfflineBrush}" /></Style>
+        <Style Selector="Ellipse.dot.good"><Setter Property="Fill" Value="{DynamicResource GoodBrush}" /></Style>
+        <Style Selector="Ellipse.dot.warn"><Setter Property="Fill" Value="{DynamicResource WarnBrush}" /></Style>
+        <Style Selector="Ellipse.dot.bad"><Setter Property="Fill" Value="{DynamicResource BadBrush}" /></Style>
+        <Style Selector="Ellipse.dot.charging"><Setter Property="Fill" Value="{DynamicResource ChargingBrush}" /></Style>
+
+        <!-- segmented range switch -->
+        <Style Selector="RadioButton.seg">
+            <Setter Property="Padding" Value="12,5" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="RadioButton.seg:checked">
+            <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
+        <Style Selector="RadioButton.seg:pointerover /template/ Border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+        </Style>
+        <Style Selector="RadioButton.seg:focus-visible /template/ Border">
+            <Setter Property="BorderBrush" Value="{DynamicResource TextBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+    </Application.Styles>
+</Application>

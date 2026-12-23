@@ -1,0 +1,172 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Marstek.Monitor.App.Localization"
+             x:Class="Marstek.Monitor.App.Views.SettingsView">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.section">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Opacity" Value="0.65" />
+            <Setter Property="Margin" Value="6,10,0,-6" />
+        </Style>
+        <Style Selector="Border.group">
+            <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush2}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Padding" Value="16,6" />
+        </Style>
+        <Style Selector="Grid.row">
+            <Setter Property="MinHeight" Value="56" />
+        </Style>
+        <!-- every control in the right column: same width, same height, text centred vertically and aligned to the right -->
+        <Style Selector="NumericUpDown.compact">
+            <Setter Property="ShowButtonSpinner" Value="False" />
+            <Setter Property="Width" Value="170" />
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="HorizontalContentAlignment" Value="Right" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBox.field">
+            <Setter Property="Width" Value="170" />
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="TextAlignment" Value="Right" />
+        </Style>
+        <Style Selector="ComboBox.field">
+            <Setter Property="Width" Value="170" />
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Right" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Rectangle.sep">
+            <Setter Property="Height" Value="1" />
+            <Setter Property="Fill" Value="{DynamicResource BorderBrush2}" />
+            <Setter Property="Opacity" Value="0.7" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*,Auto" Background="{DynamicResource BgBrush}">
+        <!-- title bar -->
+        <Grid Margin="12,16,20,6" ColumnDefinitions="Auto,*">
+            <Button x:Name="BackButton" Content="&#x2039;" FontSize="30" Padding="12,0,12,4" Background="Transparent"
+                    ToolTip.Tip="{loc:T settings.cancel}" AutomationProperties.Name="{loc:T settings.cancel}" />
+            <TextBlock Grid.Column="1" Text="{loc:T tip.settings}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0,0,0" />
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24,4,24,20" Spacing="14">
+
+                <TextBlock Classes="section" Text="{loc:T settings.station}" />
+                <Border Classes="group">
+                    <StackPanel>
+                        <Grid Classes="row" ColumnDefinitions="Auto,*">
+                            <TextBlock Text="{loc:T settings.address}" VerticalAlignment="Center" />
+                            <TextBox x:Name="Address" Grid.Column="1" Classes="field" PlaceholderText="192.168.1.50" />
+                        </Grid>
+                        <Rectangle Classes="sep" />
+                        <Grid Classes="row" ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{loc:T settings.port}" VerticalAlignment="Center" />
+                            <NumericUpDown x:Name="Port" Grid.Column="1" Classes="compact" Minimum="1" Maximum="65535" FormatString="0" />
+                        </Grid>
+                        <Rectangle Classes="sep" />
+                        <Grid Classes="row" ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{loc:T settings.interval}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <NumericUpDown x:Name="Interval" Grid.Column="1" Classes="compact" Minimum="5" Maximum="60" FormatString="0" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Classes="section" Text="{loc:T settings.alerts}" />
+                <Border Classes="group">
+                    <StackPanel>
+                        <Grid Classes="row" ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{loc:T settings.threshold}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                            <NumericUpDown x:Name="Threshold" Grid.Column="1" Classes="compact" Minimum="1" Maximum="95" FormatString="0" />
+                        </Grid>
+                        <Rectangle Classes="sep" />
+                        <Grid Classes="row" ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{loc:T settings.reserve}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                            <NumericUpDown x:Name="Reserve" Grid.Column="1" Classes="compact" Minimum="0" Maximum="50" FormatString="0" />
+                        </Grid>
+                        <Rectangle Classes="sep" />
+                        <Grid Classes="row" ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{loc:T settings.notifyLow}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                            <ToggleSwitch x:Name="NotifyLow" Grid.Column="1" OnContent="" OffContent="" />
+                        </Grid>
+                        <Rectangle Classes="sep" />
+                        <Grid Classes="row" ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{loc:T settings.notifyConn}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                            <ToggleSwitch x:Name="NotifyConn" Grid.Column="1" OnContent="" OffContent="" />
+                        </Grid>
+                        <Rectangle Classes="sep" />
+                        <Grid Classes="row" ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{loc:T settings.notifyOutage}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                            <ToggleSwitch x:Name="NotifyOutage" Grid.Column="1" OnContent="" OffContent="" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <TextBlock Text="{loc:T settings.outageNote}" Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="6,-6,6,0" />
+
+                <TextBlock Classes="section" Text="{loc:T settings.appearance}" />
+                <Border Classes="group">
+                    <StackPanel>
+                        <Grid Classes="row" ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{loc:T settings.theme}" VerticalAlignment="Center" />
+                            <ComboBox x:Name="ThemeBox" Grid.Column="1" Classes="field" />
+                        </Grid>
+                        <Rectangle Classes="sep" />
+                        <Grid Classes="row" ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{loc:T settings.language}" VerticalAlignment="Center" />
+                            <ComboBox x:Name="Language" Grid.Column="1" Classes="field" />
+                        </Grid>
+                        <Rectangle Classes="sep" />
+                        <Grid Classes="row" ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{loc:T settings.reduceMotion}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                            <ToggleSwitch x:Name="ReduceMotion" Grid.Column="1" OnContent="" OffContent="" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Classes="section" Text="{loc:T update.title}" />
+                <Border Classes="group">
+                    <StackPanel>
+                        <Grid Classes="row" ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{loc:T update.auto}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                            <ToggleSwitch x:Name="AutoUpdate" Grid.Column="1" OnContent="" OffContent="" />
+                        </Grid>
+                        <Rectangle Classes="sep" />
+                        <Grid Classes="row" ColumnDefinitions="*,Auto" Margin="0,8">
+                            <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
+                                <TextBlock x:Name="VersionText" />
+                                <TextBlock x:Name="UpdateStatus" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Button x:Name="CheckUpdateButton" Grid.Column="1" Content="{loc:T update.check}" VerticalAlignment="Center" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Classes="section" Text="{loc:T settings.startup}" />
+                <Border Classes="group">
+                    <Grid Classes="row" ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{loc:T settings.autostart}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                        <ToggleSwitch x:Name="Autostart" Grid.Column="1" OnContent="" OffContent="" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="2" Padding="24,12,24,16" BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="0,1,0,0">
+            <Grid ColumnDefinitions="*,10,*">
+                <Button x:Name="CancelButton" Content="{loc:T settings.cancel}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="0,10" />
+                <Button x:Name="SaveButton" Grid.Column="2" Content="{loc:T settings.save}" Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="0,10" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

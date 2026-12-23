@@ -1,0 +1,8 @@
+{
+  "note": "Real responses from a Venus E 3.0 (firmware 151) during a grid outage on 2026-12-23. MAC addresses and Wi-Fi name replaced.",
+  "Marstek.GetDevice": {"id":1,"src":"VNSE3-0-000000000000","result":{"device":"VenusE 3.0","ver":151,"ble_mac":"000000000000","wifi_mac":"000000000000","wifi_name":"home","ip":"192.168.1.50"}},
+  "ES.GetStatus": {"id":1,"src":"VNSE3-0-000000000000","result":{"id":0,"bat_soc":74,"bat_cap":5120,"pv_power":0,"ongrid_power":0,"offgrid_power":144,"total_pv_energy":0,"total_grid_output_energy":3730,"total_grid_input_energy":94867,"total_load_energy":0}},
+  "Bat.GetStatus": {"id":1,"src":"VNSE3-0-000000000000","result":{"id":0,"soc":74,"charg_flag":true,"dischrg_flag":true,"bat_temp":31.0,"bat_capacity":3793.0,"rated_capacity":5120.0}},
+  "EM.GetStatus": {"id":1,"src":"VNSE3-0-000000000000","result":{"id":0,"ct_state":0,"a_power":0,"b_power":0,"c_power":0,"total_power":0,"input_energy":0,"output_energy":0}},
+  "Wifi.GetStatus": {"id":1,"src":"VNSE3-0-000000000000","result":{"id":0,"wifi_mac":"000000000000","ssid":"home","rssi":-65,"sta_ip":"192.168.1.50","sta_gate":"192.168.0.1","sta_mask":"255.255.255.0","sta_dns":"192.168.0.1"}}
+}
