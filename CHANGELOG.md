@@ -1,25 +1,25 @@
-# Changelog
+# Журнал змін
 
 ## 0.1.2
 
-Fix: a downloaded update was not installed automatically while the app ran in the background (the window state was read from the wrong thread). It was installed at the next start.
+Виправлення: завантажене оновлення не встановлювалося автоматично, поки застосунок працював у фоні (стан вікна читався з неправильного потоку). Воно встановлювалося при наступному запуску.
 
-New: when macOS blocks access to the local network, the warning has a button that opens the right System Settings page.
+Нове: коли macOS блокує доступ до локальної мережі, у попередженні з'являється кнопка, що відкриває потрібну сторінку Системних налаштувань.
 
 ## 0.1.1
 
-Small release that verifies the automatic update path end to end.
+Невеликий реліз для перевірки шляху автоматичного оновлення від початку до кінця.
 
-- The update check is exercised on a real installed copy (macOS Intel).
+- Перевірку оновлень випробувано на справжній встановленій копії (macOS Intel).
 
 ## 0.1.0
 
-First public release.
+Перший публічний реліз.
 
-- Live charge, load, time left and temperature of a Marstek Venus E 3.0 over the local Open API (read only).
-- Menu bar item on macOS, tray icon on Windows; the window opens on click.
-- History charts (day, week, month) stored locally.
-- Alerts for low charge and lost connection; the station is found automatically and again after an IP change.
-- Languages: English, Ukrainian, Russian.
-- Installers for macOS (Intel) and Windows with automatic updates (can be turned off in Settings).
-- Status: macOS Intel verified on a real station. Windows is built and smoke tested in CI only.
+- Заряд, навантаження, час роботи й температура Marstek Venus E 3.0 у реальному часі через локальний Open API (лише читання).
+- Пункт у рядку меню macOS, значок у треї Windows; вікно відкривається кліком.
+- Графіки історії (день, тиждень, місяць) зберігаються локально.
+- Сповіщення про низький заряд і втрату зв'язку; станцію знаходить сама, а також після зміни IP.
+- Мови: англійська, українська, російська.
+- Інсталятори для macOS (Intel) і Windows з автоматичними оновленнями (вимикаються в Налаштуваннях).
+- Стан: macOS Intel перевірено на реальній станції. Windows збирається й перевіряється лише в CI.

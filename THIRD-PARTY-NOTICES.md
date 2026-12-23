@@ -1,14 +1,14 @@
-# Third-party notices
+# Сторонні компоненти
 
-Licences read from the package metadata on nuget.org (24.12.2026).
+Ліцензії взято з метаданих пакетів на nuget.org (24.12.2026).
 
-| Package | Licence |
+| Пакет | Ліцензія |
 |---|---|
 | Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent 12.2.2 | MIT |
 | ScottPlot.Avalonia 5.1.59 | MIT |
 | Microsoft.Data.Sqlite 11.0.1 | MIT |
-| Velopack 1.2.161 (and the `vpk` tool used at build time) | MIT |
-| SkiaSharp, HarfBuzzSharp (via Avalonia) | MIT |
-| SQLitePCLRaw (via Microsoft.Data.Sqlite) | Apache-2.0 |
+| Velopack 1.2.161 (і інструмент `vpk` під час збірки) | MIT |
+| SkiaSharp, HarfBuzzSharp (через Avalonia) | MIT |
+| SQLitePCLRaw (через Microsoft.Data.Sqlite) | Apache-2.0 |
 
-The full texts are available from the packages and at https://licenses.nuget.org/.
+Повні тексти ліцензій є в пакетах і на https://licenses.nuget.org/.

@@ -103,10 +103,10 @@ jobs:
         run: |
           v="${{ needs.verify.outputs.version }}"
           awk -v v="$v" '$0 ~ "^## "v"$" {f=1; next} /^## / {f=0} f' CHANGELOG.md > notes.md
-          [[ -s notes.md ]] || echo "Release $v" > notes.md
+          [[ -s notes.md ]] || echo "Реліз $v" > notes.md
           cat >> notes.md <<'TXT'
 
-          The installers are not code signed. See the README for the first launch on macOS and Windows.
+          Інсталятори не підписані. Про перший запуск на macOS і Windows дивіться README.
           TXT
       - name: Create the release
         env:
