@@ -6,13 +6,15 @@ Desktop monitor for the **Marstek Venus E 3.0** home battery: charge, load, time
 
 ## Download
 
-Get the installer for your system from the [latest release](https://github.com/kholodniakruslan/marstek-monitor/releases/latest):
+Download the installer for your system:
 
-| System | File |
+| System | Download |
 |---|---|
-| macOS, Apple Silicon (M1 and newer) | `MarstekMonitor-osx-arm64-Setup.pkg` |
-| macOS, Intel | `MarstekMonitor-osx-x64-Setup.pkg` |
-| Windows 10 and 11, 64 bit | `MarstekMonitor-win-Setup.exe` |
+| macOS, Apple Silicon (M1 and newer) | [MarstekMonitor-osx-arm64-Setup.pkg](https://github.com/kholodniakruslan/marstek-monitor/releases/latest/download/MarstekMonitor-osx-arm64-Setup.pkg) |
+| macOS, Intel | [MarstekMonitor-osx-x64-Setup.pkg](https://github.com/kholodniakruslan/marstek-monitor/releases/latest/download/MarstekMonitor-osx-x64-Setup.pkg) |
+| Windows 10 and 11, 64 bit | [MarstekMonitor-win-Setup.exe](https://github.com/kholodniakruslan/marstek-monitor/releases/latest/download/MarstekMonitor-win-Setup.exe) |
+
+The links always point to the newest release. All files and release notes: [Releases](https://github.com/kholodniakruslan/marstek-monitor/releases/latest).
 
 The installers are **not code signed** (no paid Apple or Microsoft certificate), so the system warns you on first launch:
 
