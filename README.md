@@ -10,8 +10,7 @@ Download the installer for your system:
 
 | System | Download |
 |---|---|
-| macOS, Apple Silicon (M1 and newer) | [MarstekMonitor-osx-arm64-Setup.pkg](https://github.com/kholodniakruslan/marstek-monitor/releases/latest/download/MarstekMonitor-osx-arm64-Setup.pkg) |
-| macOS, Intel | [MarstekMonitor-osx-x64-Setup.pkg](https://github.com/kholodniakruslan/marstek-monitor/releases/latest/download/MarstekMonitor-osx-x64-Setup.pkg) |
+| macOS (Intel; also runs on Apple Silicon through Rosetta) | [MarstekMonitor-osx-x64-Setup.pkg](https://github.com/kholodniakruslan/marstek-monitor/releases/latest/download/MarstekMonitor-osx-x64-Setup.pkg) |
 | Windows 10 and 11, 64 bit | [MarstekMonitor-win-Setup.exe](https://github.com/kholodniakruslan/marstek-monitor/releases/latest/download/MarstekMonitor-win-Setup.exe) |
 
 The links always point to the newest release. All files and release notes: [Releases](https://github.com/kholodniakruslan/marstek-monitor/releases/latest).
@@ -49,7 +48,8 @@ macOS `~/Library/Application Support/MarstekMonitor/`, Windows `%LOCALAPPDATA%\M
 
 - Verified on real hardware: macOS Intel with a Venus E 3.0 (firmware 151), discharging.
 - Charging was not observed yet; the charging power is an estimate from the energy trend.
-- macOS Apple Silicon and Windows builds are produced and smoke tested by GitHub Actions only.
+- The Windows build is produced and smoke tested by GitHub Actions only; it has not been run on a real Windows machine.
+- There is no native Apple Silicon build; the Intel build runs there through Rosetta.
 
 ## Build from source
 

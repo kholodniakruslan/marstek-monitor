@@ -21,5 +21,5 @@ First public release.
 - History charts (day, week, month) stored locally.
 - Alerts for low charge and lost connection; the station is found automatically and again after an IP change.
 - Languages: English, Ukrainian, Russian.
-- Installers for macOS (Intel and Apple Silicon) and Windows with automatic updates (can be turned off in Settings).
-- Status: macOS Intel verified on a real station. macOS Apple Silicon and Windows are built and smoke tested in CI only.
+- Installers for macOS (Intel) and Windows with automatic updates (can be turned off in Settings).
+- Status: macOS Intel verified on a real station. Windows is built and smoke tested in CI only.
