@@ -49,6 +49,11 @@ public partial class MainWindow : Window
         _chartTimer.Tick += (_, _) => { if (IsVisible) _chart.Refresh(); };
         _chartTimer.Start();
 
+        OpenLocalNetwork.Click += (_, _) =>
+        {
+            try { System.Diagnostics.Process.Start("open", "x-apple.systempreferences:com.apple.preference.security?Privacy_LocalNetwork"); }
+            catch (Exception) { }
+        };
         SettingsButton.Click += (_, _) => OpenSettingsRequested?.Invoke();
         SettingsPanel.Closed += () => HideSettings();
         SettingsPanel.Saved += s => _saveSettings(s);

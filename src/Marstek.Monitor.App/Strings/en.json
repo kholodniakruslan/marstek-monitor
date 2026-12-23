@@ -101,5 +101,6 @@
  "update.failed": "Could not check for updates",
  "update.disabled": "Updates work only in the installed app",
  "update.restart": "Restart to update",
- "update.banner": "Version {0} is ready to install."
+ "update.banner": "Version {0} is ready to install.",
+ "warn.openSettings": "Open Local Network settings"
 }

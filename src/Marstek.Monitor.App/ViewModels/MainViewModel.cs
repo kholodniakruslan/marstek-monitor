@@ -37,6 +37,7 @@ public sealed class MainViewModel : ObservableBase
     private bool _isOffline;
     private bool _isConnecting;
     private bool _isCharging;
+    private bool _showLocalNetworkButton;
     private bool _hasWarning;
     private string _warningText = "";
     private string _chargingNote = "";
@@ -67,6 +68,8 @@ public sealed class MainViewModel : ObservableBase
     /// <summary>No data yet and the station is not known to be unreachable: show the loader.</summary>
     public bool IsConnecting { get => _isConnecting; private set => Set(ref _isConnecting, value); }
     public bool IsCharging { get => _isCharging; private set => Set(ref _isCharging, value); }
+    /// <summary>macOS only: offers a button that opens System Settings at the Local Network page.</summary>
+    public bool ShowLocalNetworkButton { get => _showLocalNetworkButton; private set => Set(ref _showLocalNetworkButton, value); }
     public bool HasWarning { get => _hasWarning; private set => Set(ref _hasWarning, value); }
     public string WarningText { get => _warningText; private set => Set(ref _warningText, value); }
     public string ChargingNote { get => _chargingNote; private set => Set(ref _chargingNote, value); }
@@ -172,6 +175,7 @@ public sealed class MainViewModel : ObservableBase
         ChargingNote = l["main.chargingEstimated"];
         // macOS silently blocks UDP to the LAN until the user allows "Local Network"; it looks exactly like an offline station
         var maybeBlocked = OperatingSystem.IsMacOS() && snap is null && state == ConnectionState.Offline;
+        ShowLocalNetworkButton = maybeBlocked;
         HasWarning = _live?.StorageWarning is not null || state == ConnectionState.ConfigError || maybeBlocked;
         WarningText = state == ConnectionState.ConfigError ? l["warn.portInUse"] : maybeBlocked ? l["warn.localNetwork"] : l["warn.storage"];
 
