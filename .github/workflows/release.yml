@@ -38,13 +38,15 @@ jobs:
   pack:
     needs: verify
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         include:
           - { target: osx-x64,   runner: macos-15-intel }
           - { target: osx-arm64, runner: macos-latest }
           - { target: win,       runner: windows-latest }
     runs-on: ${{ matrix.runner }}
+    # GitHub often has no free macOS arm64 runner (long queue, then the job is cancelled): that target must not block the release.
+    continue-on-error: ${{ matrix.target == 'osx-arm64' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -85,6 +87,8 @@ jobs:
 
   publish:
     needs: [verify, pack]
+    # runs when the required targets are there, even if the optional arm64 build did not finish
+    if: ${{ !cancelled() && needs.verify.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -95,6 +99,12 @@ jobs:
           path: assets
           pattern: release-*
           merge-multiple: true
+      - name: Required installers are present
+        run: |
+          for f in MarstekMonitor-osx-x64-Setup.pkg MarstekMonitor-win-Setup.exe; do
+            [[ -f "assets/$f" ]] || { echo "missing $f" >&2; exit 1; }
+          done
+          [[ -f assets/MarstekMonitor-osx-arm64-Setup.pkg ]] || echo "::warning::Apple Silicon installer is missing from this release"
       - name: Release notes from CHANGELOG.md
         run: |
           v="${{ needs.verify.outputs.version }}"
