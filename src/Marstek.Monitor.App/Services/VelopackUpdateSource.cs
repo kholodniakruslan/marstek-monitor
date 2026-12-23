@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using Velopack;
 using Velopack.Sources;
 
@@ -21,11 +20,9 @@ public sealed class VelopackUpdateSource : Marstek.Monitor.App.Services.IUpdateS
         _manager = new UpdateManager(source, options);
     }
 
-    /// <summary>"win", "osx-x64" or "osx-arm64": must match the channel used by the release workflow.</summary>
+    /// <summary>"win" or "osx-x64": must match the channels built by the release workflow (there is no native Apple Silicon build).</summary>
     public static string Channel()
-        => OperatingSystem.IsWindows() ? "win"
-         : OperatingSystem.IsMacOS() ? (RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "osx-arm64" : "osx-x64")
-         : "linux";
+        => OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx-x64" : "linux";
 
     public bool IsInstalled => _manager.IsInstalled;
 
