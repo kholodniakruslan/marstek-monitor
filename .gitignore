@@ -1,0 +1,10 @@
+build/
+bin/
+obj/
+.vs/
+.idea/
+*.user
+Releases/
+# local planning notes and owner conversation, not part of the public repository
+plans/
+.DS_Store

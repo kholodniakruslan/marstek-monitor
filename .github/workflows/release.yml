@@ -1,0 +1,112 @@
+name: release
+
+# Push a tag like v0.1.1 to build the installers for macOS (Intel, Apple Silicon) and Windows
+# and publish them as one GitHub Release. Installed apps pick the release up by themselves.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+env:
+  VPK_VERSION: 1.2.161   # must equal the Velopack package version in Marstek.Monitor.App.csproj
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        name: Check the tag format
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "tag '$tag' is not vMAJOR.MINOR.PATCH" >&2; exit 1; fi
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+      - name: Velopack versions match
+        run: |
+          pkg=$(sed -nE 's/.*Include="Velopack" Version="([^"]+)".*/\1/p' src/Marstek.Monitor.App/Marstek.Monitor.App.csproj)
+          [[ "$pkg" == "$VPK_VERSION" ]] || { echo "package $pkg and vpk $VPK_VERSION differ" >&2; exit 1; }
+      - run: bash tools/scrub-check.sh
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test tests/Marstek.Monitor.Tests -c Release
+
+  pack:
+    needs: verify
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { target: osx-x64,   runner: macos-15-intel }
+          - { target: osx-arm64, runner: macos-latest }
+          - { target: win,       runner: windows-latest }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Install vpk
+        shell: bash
+        run: dotnet tool install -g vpk --version "$VPK_VERSION"
+      - name: Pack ${{ matrix.target }}
+        shell: bash
+        env:
+          MACOS_SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+        run: |
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          bash tools/release-pack.sh "${{ matrix.target }}" "${{ needs.verify.outputs.version }}" "$PWD/out/${{ matrix.target }}"
+          ls -la "out/${{ matrix.target }}"
+      - name: Smoke test, macOS (portable bundle starts and reports its version)
+        if: startsWith(matrix.target, 'osx')
+        shell: bash
+        run: |
+          mkdir smoke && unzip -q out/${{ matrix.target }}/MarstekMonitor-${{ matrix.target }}-Portable.zip -d smoke
+          out=$(smoke/"Marstek Monitor.app"/Contents/MacOS/MarstekMonitor --version)
+          echo "reported: $out"
+          [[ "$out" == "${{ needs.verify.outputs.version }}" ]] || { echo "wrong version" >&2; exit 1; }
+      - name: Smoke test, Windows (published exe starts and reports its version)
+        if: matrix.target == 'win'
+        shell: pwsh
+        run: |
+          Start-Process -Wait -NoNewWindow -FilePath "$PWD/out/publish-win/MarstekMonitor.exe" -ArgumentList "--version" -RedirectStandardOutput version.txt
+          $out = (Get-Content version.txt -Raw).Trim()
+          Write-Host "reported: $out"
+          if ($out -ne "${{ needs.verify.outputs.version }}") { throw "wrong version" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.target }}
+          path: out/${{ matrix.target }}/*
+          if-no-files-found: error
+
+  publish:
+    needs: [verify, pack]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          pattern: release-*
+          merge-multiple: true
+      - name: Release notes from CHANGELOG.md
+        run: |
+          v="${{ needs.verify.outputs.version }}"
+          awk -v v="$v" '$0 ~ "^## "v"$" {f=1; next} /^## / {f=0} f' CHANGELOG.md > notes.md
+          [[ -s notes.md ]] || echo "Release $v" > notes.md
+          cat >> notes.md <<'TXT'
+
+          The installers are not code signed. See the README for the first launch on macOS and Windows.
+          TXT
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la assets
+          gh release create "${GITHUB_REF_NAME}" assets/* --title "Marstek Monitor ${GITHUB_REF_NAME}" --notes-file notes.md --verify-tag --latest
