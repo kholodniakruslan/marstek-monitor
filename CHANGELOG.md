@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+Fix: a downloaded update was not installed automatically while the app ran in the background (the window state was read from the wrong thread). It was installed at the next start.
+
 ## 0.1.1
 
 Small release that verifies the automatic update path end to end.
