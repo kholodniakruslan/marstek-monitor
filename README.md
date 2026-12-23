@@ -1,68 +1,68 @@
 # Marstek Monitor
 
-Desktop monitor for the **Marstek Venus E 3.0** home battery: charge, load, time left, temperature and history. It lives in the macOS menu bar (Windows: tray icon), shows the charge next to the clock and opens a window on click.
+Настільний монітор домашньої батареї **Marstek Venus E 3.0**: заряд, навантаження, час роботи, температура та історія. Живе в рядку меню macOS (у Windows у треї), показує заряд біля годинника, а по кліку відкриває вікно.
 
-> Unofficial. Not affiliated with, endorsed by or supported by Marstek. The app only **reads** from your station and never sends control commands.
+> Неофіційний застосунок. Не пов'язаний із Marstek, не схвалений і не підтримується компанією. Застосунок лише **читає** дані зі станції й ніколи не надсилає їй команд керування.
 
-## Download
+## Завантаження
 
-Download the installer for your system:
+Завантажте інсталятор для своєї системи:
 
-| System | Download |
+| Система | Завантажити |
 |---|---|
-| macOS (Intel; also runs on Apple Silicon through Rosetta) | [MarstekMonitor-osx-x64-Setup.pkg](https://github.com/kholodniakruslan/marstek-monitor/releases/latest/download/MarstekMonitor-osx-x64-Setup.pkg) |
-| Windows 10 and 11, 64 bit | [MarstekMonitor-win-Setup.exe](https://github.com/kholodniakruslan/marstek-monitor/releases/latest/download/MarstekMonitor-win-Setup.exe) |
+| macOS (Intel; на Apple Silicon працює через Rosetta) | [MarstekMonitor-osx-x64-Setup.pkg](https://github.com/kholodniakruslan/marstek-monitor/releases/latest/download/MarstekMonitor-osx-x64-Setup.pkg) |
+| Windows 10 і 11, 64 біт | [MarstekMonitor-win-Setup.exe](https://github.com/kholodniakruslan/marstek-monitor/releases/latest/download/MarstekMonitor-win-Setup.exe) |
 
-The links always point to the newest release. All files and release notes: [Releases](https://github.com/kholodniakruslan/marstek-monitor/releases/latest).
+Посилання завжди ведуть на найновіший реліз. Усі файли та опис змін: [Релізи](https://github.com/kholodniakruslan/marstek-monitor/releases/latest).
 
-The installers are **not code signed** (no paid Apple or Microsoft certificate), so the system warns you on first launch:
+Інсталятори **не підписані** (немає платного сертифіката Apple чи Microsoft), тому система попередить вас під час першого запуску:
 
-- **macOS:** open the `.pkg` with right click, then **Open**. Or: System Settings, Privacy & Security, scroll down, **Open Anyway**. If macOS says the app is damaged: `xattr -dr com.apple.quarantine "/Applications/Marstek Monitor.app"`.
-- **Windows:** SmartScreen shows "Windows protected your PC": click **More info**, then **Run anyway**.
+- **macOS:** відкрийте `.pkg` правою кнопкою миші, потім **Відкрити**. Або: Системні налаштування, Конфіденційність і безпека, прокрутіть униз, **Все одно відкрити**. Якщо macOS пише, що застосунок пошкоджений: `xattr -dr com.apple.quarantine "/Applications/Marstek Monitor.app"`.
+- **Windows:** SmartScreen покаже «Windows захистила ваш ПК»: натисніть **Докладніше**, потім **Все одно виконати**.
 
-On macOS, allow **Local Network** access when asked (System Settings, Privacy & Security, Local Network). Without it macOS silently blocks the app from reaching the station and it looks like "station not found". After an automatic update macOS may ask again.
+На macOS дозвольте доступ до **локальної мережі**, коли система запитає (Системні налаштування, Конфіденційність і безпека, Локальна мережа). Без цього macOS мовчки блокує зв'язок зі станцією, і це виглядає як «станцію не знайдено». Після автоматичного оновлення macOS може запитати знову.
 
-## Set up the station
+## Налаштування станції
 
-1. In the Marstek app enable the **Open API** (local API) of the station. The station must be on the same Wi-Fi network as your computer.
-2. Start Marstek Monitor. It finds the station by itself. If it cannot, enter the IP address in Settings.
+1. У застосунку Marstek увімкніть **Open API** (локальний API) станції. Станція має бути в тій самій Wi-Fi мережі, що й комп'ютер.
+2. Запустіть Marstek Monitor. Він сам знайде станцію. Якщо не вийшло, введіть IP-адресу в налаштуваннях.
 
-## What you get
+## Що вміє
 
-- Charge ring with colour from red (low) to green (full), load and charging power, time left, temperature.
-- Charts for the day, week and month, stored only on your computer.
-- Notifications: low charge, lost connection.
-- "Station not found" with a cross in the menu bar when the station is switched off.
-- English, Ukrainian and Russian (follows the system language).
+- Кільце заряду з кольором від червоного (мало) до зеленого (повно), навантаження й потужність заряджання, час роботи, температура.
+- Графіки за день, тиждень і місяць; зберігаються лише на вашому комп'ютері.
+- Сповіщення: низький заряд, втрата зв'язку.
+- Хрестик у рядку меню та напис «Станцію не знайдено», коли станцію вимкнено.
+- Українська, російська та англійська мови (за мовою системи).
 
-## Updates
+## Оновлення
 
-The app checks GitHub for new releases and installs them automatically. Turn this off in Settings, Updates; you can still press **Check for updates**.
+Застосунок сам перевіряє GitHub і встановлює нові версії. Вимкнути це можна в Налаштуваннях, розділ «Оновлення»; кнопка **Перевірити оновлення** працює й тоді.
 
-## Privacy
+## Приватність
 
-No telemetry, no account. The app talks to your station on the local network and to GitHub (to look for updates). History stays in a local database:
+Жодної телеметрії й облікових записів. Застосунок спілкується зі станцією в локальній мережі та з GitHub (щоб шукати оновлення). Історія лежить у локальній базі:
 macOS `~/Library/Application Support/MarstekMonitor/`, Windows `%LOCALAPPDATA%\MarstekMonitorData\`.
 
-## Status
+## Стан перевірки
 
-- Verified on real hardware: macOS Intel with a Venus E 3.0 (firmware 151), discharging.
-- Charging was not observed yet; the charging power is an estimate from the energy trend.
-- The Windows build is produced and smoke tested by GitHub Actions only; it has not been run on a real Windows machine.
-- There is no native Apple Silicon build; the Intel build runs there through Rosetta.
+- Перевірено на реальному обладнанні: macOS Intel зі станцією Venus E 3.0 (прошивка 151), режим розряду.
+- Заряджання ще не спостерігали; потужність заряджання лише оцінка за зміною енергії.
+- Збірка для Windows створюється й перевіряється лише в GitHub Actions; на справжньому Windows-комп'ютері не запускалася.
+- Рідної збірки для Apple Silicon немає; збірка для Intel працює там через Rosetta.
 
-## Build from source
+## Збірка з вихідного коду
 
-Requires the .NET 10 SDK.
+Потрібен .NET 10 SDK.
 
 ```
 dotnet test tests/Marstek.Monitor.Tests
 dotnet run --project src/Marstek.Monitor.App
-dotnet run --project src/Marstek.Monitor.App -- --console --ip=192.168.1.50 --cycles=5   # terminal read-out
+dotnet run --project src/Marstek.Monitor.App -- --console --ip=192.168.1.50 --cycles=5   # показники в терміналі
 ```
 
-Releases are built by `.github/workflows/release.yml` when a tag `vX.Y.Z` is pushed.
+Релізи збирає `.github/workflows/release.yml`, коли надходить тег `vX.Y.Z`.
 
-## Licence
+## Ліцензія
 
-MIT, see [LICENSE](LICENSE). Third-party packages: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+MIT, див. [LICENSE](LICENSE). Сторонні пакети: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
