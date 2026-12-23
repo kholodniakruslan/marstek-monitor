@@ -98,13 +98,16 @@ jobs:
       - name: Smoke test (silent install, uninstall)
         shell: pwsh
         run: |
+          # Start-Process -Wait would also wait for the app the installer starts, so wait for the installer process only
           $dir = "$env:RUNNER_TEMP\mm-install"
-          Start-Process -Wait -FilePath out\dist\MarstekMonitor-win-Setup.exe -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR=$dir"
+          $p = [System.Diagnostics.Process]::Start("out\dist\MarstekMonitor-win-Setup.exe", "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$dir`"")
+          if (-not $p.WaitForExit(180000)) { $p.Kill(); throw "installer hung" }
           Start-Sleep -Seconds 3
           Get-Process MarstekMonitor -ErrorAction SilentlyContinue | Stop-Process -Force
           if (-not (Test-Path "$dir\MarstekMonitor.exe")) { throw "installed exe missing" }
           if (-not (Test-Path "$dir\unins000.exe")) { throw "uninstaller missing" }
-          Start-Process -Wait -FilePath "$dir\unins000.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES"
+          $u = [System.Diagnostics.Process]::Start("$dir\unins000.exe", "/VERYSILENT /SUPPRESSMSGBOXES")
+          if (-not $u.WaitForExit(120000)) { $u.Kill(); throw "uninstaller hung" }
       - uses: actions/upload-artifact@v4
         with:
           name: release-win
