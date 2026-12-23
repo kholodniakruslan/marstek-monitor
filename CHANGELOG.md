@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+Small release that verifies the automatic update path end to end.
+
+- The update check is exercised on a real installed copy (macOS Intel).
+
 ## 0.1.0
 
 First public release.
