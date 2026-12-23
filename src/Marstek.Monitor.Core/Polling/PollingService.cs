@@ -66,6 +66,13 @@ public sealed class PollingService
         {
             Publish(ConnectionState.ConfigError, stale: _latest is not null, error: "LocalPortInUse");
         }
+        catch (System.Net.Sockets.SocketException e)
+        {
+            // The system refuses to send at all (macOS blocks the local network until the user allows it: "No route to host").
+            // Waiting longer does not help, so the station is reported unreachable at once.
+            _failedCycles = Math.Max(_failedCycles + 1, _options.FailedCyclesForOffline);
+            Publish(ConnectionState.Offline, stale: true, error: "NetworkBlocked:" + e.SocketErrorCode);
+        }
         catch (StationException e)
         {
             _failedCycles++;
