@@ -38,6 +38,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <key>LSMinimumSystemVersion</key><string>12.0</string>
 <key>LSUIElement</key><true/>
 <key>NSHighResolutionCapable</key><true/>
+<key>NSBonjourServices</key><array><string>_marstek-monitor._tcp</string></array>
 <key>NSLocalNetworkUsageDescription</key><string>Marstek Monitor reads the status of your battery station on the local network. It never changes anything on the station.</string>
 </dict></plist>
 PLIST
