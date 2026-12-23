@@ -31,7 +31,10 @@
 
                 <!-- warning banner -->
                 <Border IsVisible="{Binding HasWarning}" Classes="card" Padding="12,10" BorderBrush="{DynamicResource WarnBrush}">
-                    <TextBlock Text="{Binding WarningText}" TextWrapping="Wrap" />
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="{Binding WarningText}" TextWrapping="Wrap" />
+                        <Button x:Name="OpenLocalNetwork" Content="{loc:T warn.openSettings}" IsVisible="{Binding ShowLocalNetworkButton}" />
+                    </StackPanel>
                 </Border>
 
                 <!-- ring -->

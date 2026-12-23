@@ -61,7 +61,7 @@ public partial class App : Application
 
             _main = new MainWindow(_vm, _host, () => _settings, SaveSettings);
             _main.OpenSettingsRequested += OpenSettings;
-            _updates = new UpdateService(new VelopackUpdateSource(), AppVersion.Current, () => _settings.AutoUpdate, () => !_main.IsVisible);
+            _updates = new UpdateService(new VelopackUpdateSource(), AppVersion.Current, () => _settings.AutoUpdate, () => Dispatcher.UIThread.Invoke(() => !_main.IsVisible));   // called from the update thread, the window may only be read on the UI thread
             _main.AttachUpdates(_updates);
             _updates.StartSchedule(TimeSpan.FromSeconds(60), TimeSpan.FromHours(6));
             desktop.MainWindow = _main;
