@@ -59,6 +59,8 @@ public partial class App : Application
             });
             _vm = new MainViewModel { LowThreshold = _settings.LowChargeThresholdPercent };
 
+            LocalNetworkPrompt.Trigger(TimeSpan.FromSeconds(30));   // macOS: makes the system ask for local network access
+
             _main = new MainWindow(_vm, _host, () => _settings, SaveSettings);
             _main.OpenSettingsRequested += OpenSettings;
             _updates = new UpdateService(new GithubUpdateSource(GithubUpdateSource.CreateClient(), AppVersion.Current, Path.Combine(AppPaths.DataDir, "updates")), AppVersion.Current, () => _settings.AutoUpdate, () => Dispatcher.UIThread.Invoke(() => !_main.IsVisible));   // called from the update thread, the window may only be read on the UI thread
