@@ -92,4 +92,23 @@ public class PollingTests
         await svc.RunCycleAsync(CancellationToken.None);
         Assert.Equal(-65, last!.Wifi!.RssiDbm);
     }
+
+    private sealed class BlockedClient : Marstek.Monitor.Core.Protocol.IStationClient
+    {
+        public Task<Marstek.Monitor.Core.Model.StationSnapshot> ReadStatusAsync(CancellationToken ct)
+            => throw new System.Net.Sockets.SocketException((int)System.Net.Sockets.SocketError.HostUnreachable);
+        public Task<Marstek.Monitor.Core.Model.WifiInfo> ReadWifiAsync(CancellationToken ct) => throw new NotSupportedException();
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+
+    [Fact]
+    public async Task Refused_send_reports_offline_at_once_instead_of_hanging()
+    {
+        var polling = new Marstek.Monitor.Core.Polling.PollingService(new BlockedClient());
+        Marstek.Monitor.Core.Model.MonitorUpdate? last = null;
+        polling.Updated += u => last = u;
+        await polling.RunCycleAsync(CancellationToken.None);
+        Assert.Equal(Marstek.Monitor.Core.Model.ConnectionState.Offline, last!.State);
+        Assert.StartsWith("NetworkBlocked", last.ErrorKind);
+    }
 }

@@ -9,9 +9,6 @@ on:
 permissions:
   contents: read
 
-env:
-  VPK_VERSION: 1.2.161   # must equal the Velopack package version in Marstek.Monitor.App.csproj
-
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -25,65 +22,97 @@ jobs:
           tag="${GITHUB_REF_NAME}"
           if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "tag '$tag' is not vMAJOR.MINOR.PATCH" >&2; exit 1; fi
           echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
-      - name: Velopack versions match
-        run: |
-          pkg=$(sed -nE 's/.*Include="Velopack" Version="([^"]+)".*/\1/p' src/Marstek.Monitor.App/Marstek.Monitor.App.csproj)
-          [[ "$pkg" == "$VPK_VERSION" ]] || { echo "package $pkg and vpk $VPK_VERSION differ" >&2; exit 1; }
       - run: bash tools/scrub-check.sh
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
       - run: dotnet test tests/Marstek.Monitor.Tests -c Release
 
-  pack:
+  mac:
     needs: verify
-    strategy:
-      fail-fast: true
-      matrix:
-        include:
-          - { target: osx-x64,   runner: macos-15-intel }
-          - { target: win,       runner: windows-latest }
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - name: Install vpk
-        shell: bash
-        run: dotnet tool install -g vpk --version "$VPK_VERSION"
-      - name: Pack ${{ matrix.target }}
-        shell: bash
+      - name: Import the signing certificate
         env:
-          MACOS_SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+          P12: ${{ secrets.MACOS_CERT_P12_BASE64 }}
+          P12_PASS: ${{ secrets.MACOS_CERT_PASSWORD }}
         run: |
-          export PATH="$PATH:$HOME/.dotnet/tools"
-          bash tools/release-pack.sh "${{ matrix.target }}" "${{ needs.verify.outputs.version }}" "$PWD/out/${{ matrix.target }}"
-          ls -la "out/${{ matrix.target }}"
-      - name: Smoke test, macOS (portable bundle starts and reports its version)
-        if: startsWith(matrix.target, 'osx')
-        shell: bash
+          # A self-made certificate: it is not trusted by Apple, but it keeps the app's code identity the same from release to release,
+          # so macOS keeps the Local Network permission after an update.
+          if [[ -z "$P12" ]]; then echo "no certificate secret, using an ad hoc signature"; exit 0; fi
+          KC="$RUNNER_TEMP/sign.keychain-db"; PW="$(uuidgen)"
+          security create-keychain -p "$PW" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$PW" "$KC"
+          echo "$P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -k "$KC" -P "$P12_PASS" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$PW" "$KC" >/dev/null
+          rm "$RUNNER_TEMP/cert.p12"
+          security list-keychains -d user -s "$KC" login.keychain-db   # codesign finds an untrusted identity only through the search list
+          echo "SIGN_KEYCHAIN=$KC" >> "$GITHUB_ENV"
+          echo "SIGN_IDENTITY=4EFC7B4211B955E79A996BB13F26C7E584D0EF04" >> "$GITHUB_ENV"
+      - name: Build the app, zip and dmg
+        run: bash tools/build-mac-app.sh "${{ needs.verify.outputs.version }}" "$PWD/out/mac" app.marstekmonitor.desktop
+        env:
+          DIST_DIR: ${{ github.workspace }}/out/dist
+      - name: Smoke test (the unpacked update zip starts and reports its version)
         run: |
-          mkdir smoke && unzip -q out/${{ matrix.target }}/MarstekMonitor-${{ matrix.target }}-Portable.zip -d smoke
+          mkdir smoke && ditto -x -k out/dist/MarstekMonitor-osx-x64.zip smoke
+          codesign --verify --deep --strict "smoke/Marstek Monitor.app"
           out=$(smoke/"Marstek Monitor.app"/Contents/MacOS/MarstekMonitor --version)
           echo "reported: $out"
           [[ "$out" == "${{ needs.verify.outputs.version }}" ]] || { echo "wrong version" >&2; exit 1; }
-      - name: Smoke test, Windows (published exe starts and reports its version)
-        if: matrix.target == 'win'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-mac
+          path: out/dist/*
+          if-no-files-found: error
+
+  win:
+    needs: verify
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Publish
+        shell: pwsh
+        run: dotnet publish src/Marstek.Monitor.App/Marstek.Monitor.App.csproj -c Release -r win-x64 --self-contained true -o out/publish "-p:Version=${{ needs.verify.outputs.version }}" -p:DebugType=None -p:DebugSymbols=false
+      - name: Smoke test (the published exe starts and reports its version)
         shell: pwsh
         run: |
-          Start-Process -Wait -NoNewWindow -FilePath "$PWD/out/publish-win/MarstekMonitor.exe" -ArgumentList "--version" -RedirectStandardOutput version.txt
+          Start-Process -Wait -NoNewWindow -FilePath "$PWD/out/publish/MarstekMonitor.exe" -ArgumentList "--version" -RedirectStandardOutput version.txt
           $out = (Get-Content version.txt -Raw).Trim()
           Write-Host "reported: $out"
           if ($out -ne "${{ needs.verify.outputs.version }}") { throw "wrong version" }
+      - name: Build the installer (Inno Setup)
+        shell: pwsh
+        run: |
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DAppVersion=${{ needs.verify.outputs.version }}" "/DPublishDir=$PWD\out\publish" "/DOutDir=$PWD\out\dist" installer\windows.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+      - name: Smoke test (silent install, uninstall)
+        shell: pwsh
+        run: |
+          $dir = "$env:RUNNER_TEMP\mm-install"
+          Start-Process -Wait -FilePath out\dist\MarstekMonitor-win-Setup.exe -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR=$dir"
+          Start-Sleep -Seconds 3
+          Get-Process MarstekMonitor -ErrorAction SilentlyContinue | Stop-Process -Force
+          if (-not (Test-Path "$dir\MarstekMonitor.exe")) { throw "installed exe missing" }
+          if (-not (Test-Path "$dir\unins000.exe")) { throw "uninstaller missing" }
+          Start-Process -Wait -FilePath "$dir\unins000.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES"
       - uses: actions/upload-artifact@v4
         with:
-          name: release-${{ matrix.target }}
-          path: out/${{ matrix.target }}/*
+          name: release-win
+          path: out/dist/*
           if-no-files-found: error
 
   publish:
-    needs: [verify, pack]
+    needs: [verify, mac, win]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -94,11 +123,12 @@ jobs:
           path: assets
           pattern: release-*
           merge-multiple: true
-      - name: Required installers are present
+      - name: Required files are present, checksums
         run: |
-          for f in MarstekMonitor-osx-x64-Setup.pkg MarstekMonitor-win-Setup.exe; do
+          for f in MarstekMonitor-osx-x64.dmg MarstekMonitor-osx-x64.zip MarstekMonitor-win-Setup.exe; do
             [[ -f "assets/$f" ]] || { echo "missing $f" >&2; exit 1; }
           done
+          (cd assets && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
       - name: Release notes from CHANGELOG.md
         run: |
           v="${{ needs.verify.outputs.version }}"

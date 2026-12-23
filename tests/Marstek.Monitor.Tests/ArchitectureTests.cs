@@ -18,11 +18,4 @@ public class ArchitectureTests
         var storage = typeof(Marstek.Monitor.Storage.SampleStore).Assembly;
         Assert.DoesNotContain(storage.GetReferencedAssemblies(), a => (a.Name ?? "").StartsWith("Avalonia"));
     }
-
-    [Fact]
-    public void Velopack_is_used_only_by_the_app_project()
-    {
-        Assert.DoesNotContain(typeof(Marstek.Monitor.Core.Model.StationSnapshot).Assembly.GetReferencedAssemblies(), a => (a.Name ?? "").StartsWith("Velopack"));
-        Assert.DoesNotContain(typeof(Marstek.Monitor.Storage.SampleStore).Assembly.GetReferencedAssemblies(), a => (a.Name ?? "").StartsWith("Velopack"));
-    }
 }

@@ -6,21 +6,30 @@
 
 ## Завантаження
 
-Завантажте інсталятор для своєї системи:
-
 | Система | Завантажити |
 |---|---|
-| macOS (Intel; на Apple Silicon працює через Rosetta) | [MarstekMonitor-osx-x64-Setup.pkg](https://github.com/kholodniakruslan/marstek-monitor/releases/latest/download/MarstekMonitor-osx-x64-Setup.pkg) |
+| macOS (Intel; на Apple Silicon працює через Rosetta) | [MarstekMonitor-osx-x64.dmg](https://github.com/kholodniakruslan/marstek-monitor/releases/latest/download/MarstekMonitor-osx-x64.dmg) |
 | Windows 10 і 11, 64 біт | [MarstekMonitor-win-Setup.exe](https://github.com/kholodniakruslan/marstek-monitor/releases/latest/download/MarstekMonitor-win-Setup.exe) |
 
-Посилання завжди ведуть на найновіший реліз. Усі файли та опис змін: [Релізи](https://github.com/kholodniakruslan/marstek-monitor/releases/latest).
+Посилання завжди ведуть на найновіший реліз. Усі файли та опис змін: [Релізи](https://github.com/kholodniakruslan/marstek-monitor/releases/latest). Контрольні суми: `SHA256SUMS.txt` у релізі.
 
-Інсталятори **не підписані** (немає платного сертифіката Apple чи Microsoft), тому система попередить вас під час першого запуску:
+### Встановлення однією командою (без попереджень системи)
 
-- **macOS:** відкрийте `.pkg` правою кнопкою миші, потім **Відкрити**. Або: Системні налаштування, Конфіденційність і безпека, прокрутіть униз, **Все одно відкрити**. Якщо macOS пише, що застосунок пошкоджений: `xattr -dr com.apple.quarantine "/Applications/Marstek Monitor.app"`.
+Файл, завантажений командою, не позначається системою як «з інтернету», тому попередження не з'являється.
+
+- **macOS** (Термінал): `curl -fsSL https://raw.githubusercontent.com/kholodniakruslan/marstek-monitor/main/install.sh | sh`
+- **Windows** (PowerShell): `irm https://raw.githubusercontent.com/kholodniakruslan/marstek-monitor/main/install.ps1 | iex`
+
+### Встановлення з файлу і попередження системи
+
+Застосунок **не підписаний** платним сертифікатом Apple чи Microsoft, тому система попередить під час першого запуску:
+
+- **macOS:** відкрийте `.dmg`, перетягніть Marstek Monitor в «Програми». Під час першого запуску з'явиться вікно «не вдалося перевірити». Натисніть **Готово**, відкрийте Системні налаштування, Конфіденційність і безпека, прокрутіть униз до Безпека і натисніть **Все одно відкрити**. Або в Терміналі: `xattr -dr com.apple.quarantine "/Applications/Marstek Monitor.app"`.
 - **Windows:** SmartScreen покаже «Windows захистила ваш ПК»: натисніть **Докладніше**, потім **Все одно виконати**.
 
-На macOS дозвольте доступ до **локальної мережі**, коли система запитає (Системні налаштування, Конфіденційність і безпека, Локальна мережа). Без цього macOS мовчки блокує зв'язок зі станцією, і це виглядає як «станцію не знайдено». Після автоматичного оновлення macOS може запитати знову.
+### Доступ до локальної мережі (macOS)
+
+macOS не дає застосункам говорити з пристроями в домашній мережі, поки ви цього не дозволите. Відкрийте Системні налаштування, Конфіденційність і безпека, **Локальна мережа** і ввімкніть **Marstek Monitor**. Якщо дозволу немає, застосунок покаже «Станцію не знайдено» і кнопку, що відкриває цю сторінку. Після ввімкнення перезапустіть застосунок. Збірки підписано постійним сертифікатом проєкту, тому після оновлень дозвіл має зберігатися.
 
 ## Налаштування станції
 
@@ -37,7 +46,7 @@
 
 ## Оновлення
 
-Застосунок сам перевіряє GitHub і встановлює нові версії. Вимкнути це можна в Налаштуваннях, розділ «Оновлення»; кнопка **Перевірити оновлення** працює й тоді.
+Застосунок сам перевіряє GitHub, звіряє контрольну суму завантаженого файлу й замінює себе новою версією. Вимкнути це можна в Налаштуваннях, розділ «Оновлення»; кнопка **Перевірити оновлення** працює й тоді.
 
 ## Приватність
 
@@ -61,7 +70,7 @@ dotnet run --project src/Marstek.Monitor.App
 dotnet run --project src/Marstek.Monitor.App -- --console --ip=192.168.1.50 --cycles=5   # показники в терміналі
 ```
 
-Релізи збирає `.github/workflows/release.yml`, коли надходить тег `vX.Y.Z`.
+Релізи збирає `.github/workflows/release.yml`, коли надходить тег `vX.Y.Z`: `tools/build-mac-app.sh` (застосунок, zip, dmg) і `installer/windows.iss` (Inno Setup).
 
 ## Ліцензія
 

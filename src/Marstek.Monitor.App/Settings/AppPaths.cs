@@ -12,7 +12,7 @@ public static class AppPaths
                 : Environment.SpecialFolder.ApplicationData);
             var dir = Environment.GetEnvironmentVariable("MARSTEK_MONITOR_DATA") is { Length: > 0 } custom
                 ? custom   // for tests and screenshots with a separate profile
-                // Windows: Velopack installs into %LOCALAPPDATA%\MarstekMonitor and removes it on uninstall, so data lives beside it
+                // Windows: the installer owns %LOCALAPPDATA%\Programs\Marstek Monitor and replaces it on update, so data lives in its own folder
                 : Path.Combine(root, OperatingSystem.IsWindows() ? "MarstekMonitorData" : "MarstekMonitor");
             Directory.CreateDirectory(dir);
             return dir;

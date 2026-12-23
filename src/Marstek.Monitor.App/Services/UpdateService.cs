@@ -2,7 +2,7 @@ namespace Marstek.Monitor.App.Services;
 
 public enum UpdateState { Disabled, Idle, Checking, Downloading, Ready, UpToDate, Failed }
 
-/// <summary>Where updates come from. The only implementation that touches Velopack is <see cref="VelopackUpdateSource"/>.</summary>
+/// <summary>Where updates come from. The real implementation is <see cref="GithubUpdateSource"/>.</summary>
 public interface IUpdateSource
 {
     /// <summary>False for a dev run that was not installed by the installer.</summary>
