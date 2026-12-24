@@ -5,7 +5,7 @@ namespace Marstek.Monitor.Core.Insights;
 /// <summary>
 /// Derives a power state from snapshots. Rules v0 are a hypothesis, built from one observed state (discharge during
 /// an outage). The sign of power fields is not defined by the station spec, so charging is detected from the trend of
-/// remaining energy and never from a power sign. To be replaced after Calibration C2 (see the plan).
+/// remaining energy. A clearly negative grid power is used only as the charge power, once the trend says charging. To be replaced after Calibration C2 (see the plan).
 /// </summary>
 public sealed class PowerStateTracker
 {
@@ -34,8 +34,14 @@ public sealed class PowerStateTracker
         if (s.SocPercent is { } p) Push(_soc, p);
 
         var trend = Trend();
-        ChargeW = trend > 0 ? EstimateRate() : 0;
-        if (trend > 0) return PowerState.Charging;
+        if (trend > 0)
+        {
+            // ASSUMPTION (not yet observed): power flowing into the station on the grid port is a negative number.
+            // It only supplies the charge power; the state itself comes from the energy trend.
+            ChargeW = s.GridW is < -IdleLoadW ? -s.GridW.Value : EstimateRate();
+            return PowerState.Charging;
+        }
+        ChargeW = 0;
 
         var load = s.LoadW ?? 0;
         var grid = s.GridW ?? 0;

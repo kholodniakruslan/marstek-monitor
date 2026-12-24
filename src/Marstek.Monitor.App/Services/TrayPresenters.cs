@@ -3,7 +3,9 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Marstek.Monitor.App.Localization;
 using Marstek.Monitor.App.Platform;
+using Marstek.Monitor.App.Settings;
 using Marstek.Monitor.App.ViewModels;
+using Marstek.Monitor.App.Views;
 
 namespace Marstek.Monitor.App.Services;
 
@@ -15,14 +17,15 @@ public interface ITrayPresenter : IDisposable
     event Action? Quit;
     void Update(MainViewModel vm);
     void RefreshLabels();
+    void ApplySettings(Marstek.Monitor.App.Settings.AppSettings settings) { }
 }
 
 public static class TrayPresenterFactory
 {
-    public static ITrayPresenter? Create(Application app)
+    public static ITrayPresenter? Create(Application app, MainViewModel vm)
     {
         if (OperatingSystem.IsMacOS()) return new MacTrayPresenter();
-        if (OperatingSystem.IsWindows()) return new WindowsTrayPresenter(app);
+        if (OperatingSystem.IsWindows()) return new WindowsTrayPresenter(app, vm);
         return null;
     }
 }
@@ -91,14 +94,19 @@ public sealed class MacTrayPresenter : ITrayPresenter
 public sealed class WindowsTrayPresenter : ITrayPresenter
 {
     private readonly TrayIcon _icon;
+    private readonly TaskbarStripWindow _strip;
     private readonly NativeMenuItem _open = new(), _settings = new(), _quit = new();
 
     public event Action? OpenMain;
     public event Action? OpenSettings;
     public event Action? Quit;
 
-    public WindowsTrayPresenter(Application app)
+    public WindowsTrayPresenter(Application app, MainViewModel vm)
     {
+        _strip = new TaskbarStripWindow(vm);
+        _strip.OpenMain += () => OpenMain?.Invoke();
+        _strip.OpenSettings += () => OpenSettings?.Invoke();
+        _strip.Quit += () => Quit?.Invoke();
         _open.Click += (_, _) => OpenMain?.Invoke();
         _settings.Click += (_, _) => OpenSettings?.Invoke();
         _quit.Click += (_, _) => Quit?.Invoke();
@@ -108,8 +116,11 @@ public sealed class WindowsTrayPresenter : ITrayPresenter
         RefreshLabels();
     }
 
+    public void ApplySettings(AppSettings settings) => _strip.SetShown(settings.ShowTaskbarStrip);
+
     public void Update(MainViewModel vm)
     {
+        _strip.Refresh();
         var color = vm.StateClass switch
         {
             "good" => Color.Parse("#2FA36B"),
@@ -131,5 +142,5 @@ public sealed class WindowsTrayPresenter : ITrayPresenter
         _quit.Header = l["menu.quit"];
     }
 
-    public void Dispose() => _icon.Dispose();
+    public void Dispose() { _strip.Shutdown(); _icon.Dispose(); }
 }

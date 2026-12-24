@@ -25,3 +25,9 @@ English, Ukrainian, Russian. Default follows the system language when supported,
 - Notifications: written, never fired in a real alert.
 - Charging: never observed.
 - Week and month charts: only minutes of history so far.
+
+## No history chart (24.12.2026)
+The chart was removed on the owner's request: the app stays small and light. ScottPlot is no longer a dependency. The sample store still records history in SQLite; nothing displays it.
+
+## Signed power values (24.12.2026)
+The station reported `offgrid_power` 65526 while charging: a signed 16-bit -10 sent as unsigned. `SnapshotParser.Power` reads values above 32767 back as negative; the load tile never shows a negative number. Charging is still detected from the energy trend; once it says charging, a clearly negative grid power (below -5 W) is shown as the charge power. ASSUMPTION: this sign is not yet confirmed on a real charge; check the `ES.GetStatus` fields during the next charge.

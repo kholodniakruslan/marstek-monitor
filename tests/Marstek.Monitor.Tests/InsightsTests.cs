@@ -34,6 +34,37 @@ public class InsightsTests
     }
 
     [Fact]
+    public void Charging_uses_the_negative_grid_power_as_charge_power()
+    {
+        var tracker = new PowerStateTracker();
+        PowerState last = PowerState.Unknown;
+        for (var i = 0; i < 4; i++) last = tracker.Update(Snap(T0.AddSeconds(i * 30), remaining: 3000 + i * 10, load: 0, grid: -800));
+        Assert.Equal(PowerState.Charging, last);
+        Assert.Equal(800, tracker.ChargeW);
+    }
+
+    [Fact]
+    public void Negative_grid_power_alone_does_not_make_charging()
+    {
+        var cold = new PowerStateTracker();
+        Assert.NotEqual(PowerState.Charging, cold.Update(Snap(T0, load: 0, grid: -800)));
+        var flat = new PowerStateTracker();
+        PowerState last = PowerState.Unknown;
+        for (var i = 0; i < 6; i++) last = flat.Update(Snap(T0.AddSeconds(i * 30), load: 0, grid: -800));
+        Assert.NotEqual(PowerState.Charging, last);
+    }
+
+    [Fact]
+    public void Negative_grid_power_with_falling_energy_is_not_charging()
+    {
+        var tracker = new PowerStateTracker();
+        PowerState last = PowerState.Unknown;
+        for (var i = 0; i < 6; i++) last = tracker.Update(Snap(T0.AddSeconds(i * 30), remaining: 3800 - i * 10, load: 0, grid: -800));
+        Assert.NotEqual(PowerState.Charging, last);
+        Assert.Equal(0, tracker.ChargeW);
+    }
+
+    [Fact]
     public void Rising_remaining_energy_is_charging_without_power_sign()
     {
         var tracker = new PowerStateTracker();

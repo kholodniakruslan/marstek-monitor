@@ -20,8 +20,6 @@ public partial class MainWindow : Window
     private readonly MonitorHost _host;
     private readonly Func<AppSettings> _settings;
     private readonly Action<AppSettings> _saveSettings;
-    private readonly HistoryChart _chart;
-    private readonly DispatcherTimer _chartTimer = new() { Interval = TimeSpan.FromSeconds(30) };
     private CancellationTokenSource? _discovery;
 
     public bool AllowClose { get; set; }
@@ -38,16 +36,8 @@ public partial class MainWindow : Window
         InitializeComponent();
         DataContext = vm;
 
-        _chart = new HistoryChart(Plot, ChartEmpty, ChartHover, host.Store, k => Loc.Instance[k]);
-        RangeDay.IsCheckedChanged += (_, _) => { if (RangeDay.IsChecked == true) _chart.SetRange(ChartRange.Day); };
-        RangeWeek.IsCheckedChanged += (_, _) => { if (RangeWeek.IsChecked == true) _chart.SetRange(ChartRange.Week); };
-        RangeMonth.IsCheckedChanged += (_, _) => { if (RangeMonth.IsChecked == true) _chart.SetRange(ChartRange.Month); };
-
         _vm.Changed += OnVmChanged;
         Ring.PropertyChanged += (_, e) => { if (e.Property == ChargeRing.ValueProperty) UpdatePercent(); };
-        ActualThemeVariantChanged += (_, _) => _chart.Draw();
-        _chartTimer.Tick += (_, _) => { if (IsVisible) _chart.Refresh(); };
-        _chartTimer.Start();
 
         OpenLocalNetwork.Click += (_, _) =>
         {
@@ -64,7 +54,6 @@ public partial class MainWindow : Window
 
         ApplyMotionSetting();
         OnVmChanged();
-        _chart.Refresh();
         Opened += async (_, _) => { if (string.IsNullOrWhiteSpace(_settings().StationAddress)) await RunDiscoveryAsync(); };
     }
 
@@ -130,10 +119,9 @@ public partial class MainWindow : Window
         }
         : new Transitions { new DoubleTransition { Property = Visual.OpacityProperty, Duration = TimeSpan.FromMilliseconds(150) } };
 
-    public void RefreshChart() => _chart.Refresh();
-
     private void OnVmChanged()
     {
+        SettingsPanel.SetDetails(_vm.Details);
         foreach (var cls in new[] { "good", "warn", "bad", "charging", "offline" })
         {
             Ring.Classes.Set(cls, _vm.StateClass == cls);

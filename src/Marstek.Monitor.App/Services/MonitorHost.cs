@@ -97,7 +97,7 @@ public sealed class MonitorHost : IAsyncDisposable
         if (update.State == ConnectionState.Online && update.Latest is { } snap)
         {
             power = _tracker.Update(snap);
-            _estimator.Add(snap.TimestampUtc, snap.LoadW ?? 0);
+            _estimator.Add(snap.TimestampUtc, Math.Max(0, snap.LoadW ?? 0));   // a decoded negative reading is not a load
             remaining = _estimator.Estimate(snap, power, _settings.ReserveSocPercent);
             try { _store.Append(snap); _storageWarning = null; }
             catch (Exception) { _storageWarning = "storage"; }

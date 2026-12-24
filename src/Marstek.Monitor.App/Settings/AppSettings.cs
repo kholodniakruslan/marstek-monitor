@@ -16,6 +16,8 @@ public sealed class AppSettings
     public string Language { get; set; } = "system";   // system | en | uk | ru
     public bool LaunchAtLogin { get; set; }
     public bool ReduceMotion { get; set; }
+    /// <summary>Windows: the readout strip left of the notification area. A settings file without the key means on.</summary>
+    public bool ShowTaskbarStrip { get; set; } = true;
     /// <summary>Check for and install updates automatically. A settings file without the key means on.</summary>
     public bool AutoUpdate { get; set; } = true;
 

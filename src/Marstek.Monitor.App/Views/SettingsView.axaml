@@ -127,6 +127,13 @@
                             <ComboBox x:Name="Language" Grid.Column="1" Classes="field" />
                         </Grid>
                         <Rectangle Classes="sep" />
+                        <StackPanel x:Name="StripRow">
+                            <Grid Classes="row" ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{loc:T settings.taskbarStrip}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                                <ToggleSwitch x:Name="TaskbarStrip" Grid.Column="1" OnContent="" OffContent="" />
+                            </Grid>
+                            <Rectangle Classes="sep" />
+                        </StackPanel>
                         <Grid Classes="row" ColumnDefinitions="*,Auto">
                             <TextBlock Text="{loc:T settings.reduceMotion}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
                             <ToggleSwitch x:Name="ReduceMotion" Grid.Column="1" OnContent="" OffContent="" />
@@ -151,6 +158,21 @@
                         </Grid>
                     </StackPanel>
                 </Border>
+
+                <TextBlock Classes="section" Text="{loc:T details.title}" />
+                <Border Classes="group">
+                    <ItemsControl x:Name="DetailsList" Margin="0,6">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,5">
+                                    <TextBlock Text="{Binding Label}" Classes="muted" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Value}" Classes="num" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
+                <TextBlock Text="{loc:T about.unofficial}" Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="6,-6,6,0" />
 
                 <TextBlock Classes="section" Text="{loc:T settings.startup}" />
                 <Border Classes="group">

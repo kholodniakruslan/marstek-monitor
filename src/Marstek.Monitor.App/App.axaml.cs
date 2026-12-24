@@ -68,7 +68,7 @@ public partial class App : Application
             _updates.StartSchedule(TimeSpan.FromSeconds(60), TimeSpan.FromHours(6));
             desktop.MainWindow = _main;
 
-            _tray = TrayPresenterFactory.Create(this);
+            _tray = TrayPresenterFactory.Create(this, _vm);
             if (_tray is not null)
             {
                 _tray.OpenMain += ShowMain;
@@ -76,6 +76,7 @@ public partial class App : Application
                 _tray.Quit += Quit;
                 Loc.Instance.PropertyChanged += (_, e) => { if (e.PropertyName == "Item[]") Dispatcher.UIThread.Post(() => { _tray.RefreshLabels(); _tray.Update(_vm); }); };
                 _tray.Update(_vm);
+                _tray.ApplySettings(_settings);
             }
 
             _host.Changed += live => Dispatcher.UIThread.Post(() =>
@@ -127,14 +128,13 @@ public partial class App : Application
         ApplyTheme();
         _vm!.LowThreshold = s.LowChargeThresholdPercent;
         _main!.ApplyMotionSetting();
-        _main.RefreshChart();
         _host!.Apply(s);
+        _tray?.ApplySettings(s);
     }
 
     private void ShowMain()
     {
         _main?.ShowAndActivate();
-        _main?.RefreshChart();
     }
 
     private void OpenSettings()

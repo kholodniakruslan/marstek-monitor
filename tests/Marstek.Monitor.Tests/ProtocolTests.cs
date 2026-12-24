@@ -27,6 +27,18 @@ public class ProtocolTests
         Assert.Equal(94867, s.Counters.GridInWh);
     }
 
+    [Theory]
+    [InlineData("65526", -10)]
+    [InlineData("144", 144)]
+    [InlineData("0", 0)]
+    [InlineData("-10", -10)]
+    [InlineData("32767", 32767)]
+    public void Power_fields_sent_as_unsigned_16_bit_are_read_back_as_signed(string raw, double expected)
+    {
+        using var doc = System.Text.Json.JsonDocument.Parse($"{{\"offgrid_power\":{raw}}}");
+        Assert.Equal(expected, SnapshotParser.Power(doc.RootElement, "offgrid_power"));
+    }
+
     [Fact] // T2
     public async Task Retries_when_first_two_attempts_are_dropped()
     {
