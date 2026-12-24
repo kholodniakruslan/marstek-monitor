@@ -3,31 +3,22 @@
         xmlns:c="using:Marstek.Monitor.App.Controls"
         xmlns:v="using:Marstek.Monitor.App.Views"
         xmlns:loc="using:Marstek.Monitor.App.Localization"
-        xmlns:sp="clr-namespace:ScottPlot.Avalonia;assembly=ScottPlot.Avalonia"
         x:Class="Marstek.Monitor.App.Views.MainWindow"
-        Title="Marstek Monitor" Width="460" Height="760" MinWidth="400" MinHeight="600"
+        Title="Marstek Monitor" Width="420" Height="620" CanResize="False"
         WindowStartupLocation="CenterScreen">
 
     <Grid RowDefinitions="Auto,*">
 
-        <!-- header -->
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="24,20,20,8">
-            <StackPanel Spacing="3">
-                <TextBlock Text="{Binding StationName}" FontSize="17" FontWeight="SemiBold" />
-                <StackPanel Orientation="Horizontal" Spacing="7">
-                    <Ellipse x:Name="StatusDot" Classes="dot" Width="8" Height="8" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding ConnectionText}" Classes="muted" />
-                    <TextBlock Text="{Binding UpdatedText}" Classes="muted" />
-                </StackPanel>
-            </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
-                <Button x:Name="SettingsButton" Content="&#x2699;" Background="Transparent" FontSize="18" Padding="9,3"
-                        ToolTip.Tip="{loc:T tip.settings}" AutomationProperties.Name="{loc:T tip.settings}" />
-            </StackPanel>
+        <!-- header: connection dot and settings -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="24,20,20,0">
+            <Ellipse x:Name="StatusDot" Classes="dot" Width="10" Height="10" HorizontalAlignment="Left" VerticalAlignment="Center"
+                     ToolTip.Tip="{Binding ConnectionText}" />
+            <Button x:Name="SettingsButton" Grid.Column="1" Content="&#x2699;" Background="Transparent" FontSize="18" Padding="9,3"
+                    ToolTip.Tip="{loc:T tip.settings}" AutomationProperties.Name="{loc:T tip.settings}" />
         </Grid>
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="24,4,24,24" Spacing="16">
+        <StackPanel Margin="24,0,24,24" Spacing="16">
 
                 <!-- warning banner -->
                 <Border IsVisible="{Binding HasWarning}" Classes="card" Padding="12,10" BorderBrush="{DynamicResource WarnBrush}">
@@ -62,8 +53,8 @@
                     </Grid>
                 </StackPanel>
 
-                <!-- tiles -->
-                <Grid ColumnDefinitions="*,12,*,12,*">
+                <!-- tiles: time and temperature share the first row, energy takes the whole second row -->
+                <Grid ColumnDefinitions="*,12,*" RowDefinitions="Auto,12,Auto">
                     <Border Classes="card" Padding="14,12">
                         <StackPanel Spacing="4">
                             <TextBlock Text="{Binding RemainingCaption}" Classes="muted" TextWrapping="Wrap" />
@@ -76,54 +67,17 @@
                             <TextBlock Text="{Binding TemperatureText}" Classes="num" FontSize="20" />
                         </StackPanel>
                     </Border>
-                    <Border Grid.Column="4" Classes="card" Padding="14,12">
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="{loc:T main.energy}" Classes="muted" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding EnergyText}" Classes="num" FontSize="17" />
-                            <TextBlock Text="kWh" Classes="muted" FontSize="12" />
-                        </StackPanel>
-                    </Border>
-                </Grid>
-
-                <!-- chart -->
-                <Border Classes="card">
-                    <StackPanel Spacing="10">
+                    <Border Grid.Row="2" Grid.ColumnSpan="3" Classes="card" Padding="14,12">
                         <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Text="{loc:T chart.title}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
-                                <RadioButton x:Name="RangeDay" Classes="seg" GroupName="range" IsChecked="True" Content="{loc:T chart.day}" />
-                                <RadioButton x:Name="RangeWeek" Classes="seg" GroupName="range" Content="{loc:T chart.week}" />
-                                <RadioButton x:Name="RangeMonth" Classes="seg" GroupName="range" Content="{loc:T chart.month}" />
+                            <TextBlock Text="{loc:T main.energy}" Classes="muted" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding EnergyText}" Classes="num" FontSize="20" />
+                                <TextBlock Text="kWh" Classes="muted" FontSize="12" VerticalAlignment="Bottom" Margin="0,0,0,3" />
                             </StackPanel>
                         </Grid>
-                        <Grid Height="230">
-                            <sp:AvaPlot x:Name="Plot" />
-                            <TextBlock x:Name="ChartEmpty" Text="{loc:T chart.empty}" Classes="muted" TextWrapping="Wrap"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Margin="24" />
-                        </Grid>
-                        <TextBlock x:Name="ChartHover" Classes="muted" Height="16" />
-                    </StackPanel>
-                </Border>
-
-                <!-- charging estimate note -->
-                <TextBlock Text="{Binding ChargingNote}" Classes="muted" TextWrapping="Wrap" />
-
-                <!-- details -->
-                <Expander Header="{loc:T details.title}" HorizontalAlignment="Stretch">
-                    <ItemsControl ItemsSource="{Binding Details}" Margin="0,6,0,0">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Grid ColumnDefinitions="*,Auto" Margin="0,3">
-                                    <TextBlock Text="{Binding Label}" Classes="muted" />
-                                    <TextBlock Grid.Column="1" Text="{Binding Value}" Classes="num" />
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </Expander>
-
-                <TextBlock Text="{loc:T about.unofficial}" Classes="muted" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center" />
-            </StackPanel>
+                    </Border>
+                </Grid>
+        </StackPanel>
         </ScrollViewer>
 
         <!-- onboarding -->

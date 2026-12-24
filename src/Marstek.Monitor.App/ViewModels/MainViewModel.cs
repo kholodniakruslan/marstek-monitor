@@ -40,7 +40,6 @@ public sealed class MainViewModel : ObservableBase
     private bool _showLocalNetworkButton;
     private bool _hasWarning;
     private string _warningText = "";
-    private string _chargingNote = "";
 
     public ObservableCollection<DetailRow> Details { get; } = new();
 
@@ -72,7 +71,17 @@ public sealed class MainViewModel : ObservableBase
     public bool ShowLocalNetworkButton { get => _showLocalNetworkButton; private set => Set(ref _showLocalNetworkButton, value); }
     public bool HasWarning { get => _hasWarning; private set => Set(ref _hasWarning, value); }
     public string WarningText { get => _warningText; private set => Set(ref _warningText, value); }
-    public string ChargingNote { get => _chargingNote; private set => Set(ref _chargingNote, value); }
+    // taskbar strip / menu bar readout: fixed pieces, so the view can keep them in fixed columns
+    public bool StripOffline { get; private set; }
+    public string StripPercent { get; private set; } = "\u2014";
+    public double StripLevel { get; private set; }
+    public string StripUp { get; private set; } = "\u2191 0 W";
+    public bool StripUpActive { get; private set; }
+    public string StripDown { get; private set; } = "\u2193 0 W";
+    public bool StripDownActive { get; private set; }
+    /// <summary>"until full 7 min" or "until empty 8 h 20 min" (while charging with a load the energy still rises, so it is "until full"); empty when there is nothing to say. Offline: "last seen 94% 12:41".</summary>
+    public string StripTime { get; private set; } = "";
+    public string StripNoLink { get; private set; } = "";
     public string AccessibleSummary => $"{SocText}, {StateText}, {PowerText}";
 
     /// <summary>Text for the menu bar: "74% · 144 W".</summary>
@@ -144,17 +153,23 @@ public sealed class MainViewModel : ObservableBase
             },
         };
 
-        PowerText = Formatting.Watts(snap?.LoadW);
+        PowerText = Formatting.Watts(snap?.LoadW is { } lw ? Math.Max(0, lw) : null);
         FlowCharging = state == ConnectionState.Online && power == PowerState.Charging;
         FlowDischarging = state == ConnectionState.Online && (snap?.LoadW ?? 0) > PowerStateTracker.IdleLoadW;
         HasPower = snap is not null;
-        ChargeText = FlowCharging && _live!.ChargeW > 0 ? "~" + Formatting.Watts(_live.ChargeW) : "0 W";
+        ChargeText = FlowCharging && _live!.ChargeW > PowerStateTracker.IdleLoadW ? "~" + Formatting.Watts(_live.ChargeW) : "0 W";
         PowerCaption = power == PowerState.Charging ? l["main.charging"] : l["main.load"];
 
         if (_live?.Remaining is { } remaining)
         {
             RemainingText = Formatting.Duration(remaining);
             RemainingCaption = l["main.remainingOnBattery"];
+        }
+        else if (power == PowerState.Charging && snap is { RemainingWh: { } have, RatedWh: { } full }
+                 && _live!.ChargeW > PowerStateTracker.IdleLoadW && full > have)
+        {
+            RemainingText = Formatting.Duration(TimeSpan.FromHours((full - have) / _live.ChargeW));
+            RemainingCaption = l["main.untilFull"];
         }
         else
         {
@@ -172,7 +187,6 @@ public sealed class MainViewModel : ObservableBase
             : snap?.SocPercent is { } s && s < LowThreshold ? "bad"
             : snap?.SocPercent is { } s2 && s2 < 50 ? "warn" : "good";
 
-        ChargingNote = l["main.chargingEstimated"];
         // macOS silently blocks UDP to the LAN until the user allows "Local Network"; it looks exactly like an offline station
         var maybeBlocked = OperatingSystem.IsMacOS() && snap is null && state == ConnectionState.Offline;
         ShowLocalNetworkButton = maybeBlocked;
@@ -195,13 +209,18 @@ public sealed class MainViewModel : ObservableBase
         }
 
         IsCharging = state == ConnectionState.Online && power == PowerState.Charging;
-        MenuBarText = state == ConnectionState.Offline ? "\u2715" : IsConnecting ? "\u2026" : snap?.SocPercent is { } p
-            ? $"{Math.Round(p):0}%{(snap.LoadW is { } w ? $" \u00b7 {Math.Round(w):0} W" : "")}{(_live?.Remaining is { } left ? $" \u00b7 {Formatting.Duration(left)}" : "")}"
-            : "\u2014";
+        ComputeStrip(snap, state, l);
+        MenuBarText = StripOffline ? "\u2715 " + StripNoLink
+            : IsConnecting ? "\u2026"
+            : snap?.SocPercent is null ? "\u2014"
+            : StripPercent
+              + (StripUpActive ? " \u00b7 " + StripUp : "") + (StripDownActive ? (StripUpActive ? " " : " \u00b7 ") + StripDown : "")
+              + (StripTime.Length > 0 ? " \u00b7 " + StripTime : "");
         BatterySymbol = IsOffline ? "xmark.circle" : SymbolFor(snap?.SocPercent);
 
         RefreshTimeText();
         Raise(nameof(MenuBarText));
+        foreach (var n in new[] { nameof(StripOffline), nameof(StripPercent), nameof(StripLevel), nameof(StripUp), nameof(StripUpActive), nameof(StripDown), nameof(StripDownActive), nameof(StripTime), nameof(StripNoLink) }) Raise(n);
         Raise(nameof(BatterySymbol));
         Raise(nameof(AccessibleSummary));
         Changed?.Invoke();
@@ -223,6 +242,29 @@ public sealed class MainViewModel : ObservableBase
             UpdatedText = "";
             ConnectionText = IsConnecting ? l["conn.connecting"] : l["conn.offline"];
         }
+    }
+
+    private void ComputeStrip(StationSnapshot? snap, ConnectionState state, Loc l)
+    {
+        StripOffline = state is ConnectionState.Offline or ConnectionState.ConfigError;
+        StripNoLink = l["strip.noLink"];
+        StripLevel = Math.Clamp((snap?.SocPercent ?? 0) / 100, 0, 1);
+        StripPercent = snap?.SocPercent is { } p ? $"{Math.Round(p):0}%" : "\u2014";
+        StripUpActive = FlowCharging && _live!.ChargeW > PowerStateTracker.IdleLoadW;
+        StripUp = $"\u2191 {(StripUpActive ? Math.Round(_live!.ChargeW) : 0):0} W";
+        StripDownActive = FlowDischarging;
+        StripDown = $"\u2193 {(StripDownActive ? Math.Round(Math.Max(0, snap?.LoadW ?? 0)) : 0):0} W";
+
+        if (StripOffline)
+        {
+            var seen = _live?.Update.LastSuccessUtc;
+            StripTime = seen is { } at && snap?.SocPercent is not null
+                ? Loc.F("strip.lastSeen", StripPercent, at.ToLocalTime().ToString("t")) : "";
+        }
+        else if (StripDownActive && _live?.Remaining is { } left) StripTime = $"{l["strip.untilEmpty"]} {Formatting.Duration(left)}";
+        else if (StripUpActive && snap is { RemainingWh: { } have, RatedWh: { } full } && full > have)
+            StripTime = $"{l["strip.untilFull"]} {Formatting.Duration(TimeSpan.FromHours((full - have) / _live!.ChargeW))}";
+        else StripTime = "";
     }
 
     private static string SymbolFor(double? soc) => soc switch

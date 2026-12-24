@@ -17,9 +17,9 @@ public static class SnapshotParser
             soc,
             bat is { } b2 ? Number(b2, "bat_capacity") : null,
             rated,
-            Number(es, "offgrid_power"),
-            Number(es, "ongrid_power"),
-            Number(es, "pv_power"),
+            Power(es, "offgrid_power"),
+            Power(es, "ongrid_power"),
+            Power(es, "pv_power"),
             bat is { } b3 ? Number(b3, "bat_temp") : null,
             bat is { } b4 ? Flag(b4, "charg_flag") : null,
             bat is { } b5 ? Flag(b5, "dischrg_flag") : null,
@@ -35,6 +35,13 @@ public static class SnapshotParser
 
     public static WifiInfo ParseWifi(JsonElement result)
         => new(Text(result, "ssid"), (int?)Number(result, "rssi"), Text(result, "sta_ip"));
+
+    /// <summary>
+    /// Power fields are signed 16-bit values. The station sends a small negative number as an unsigned one
+    /// (-10 W arrives as 65526), so anything above 32767 is read back as negative.
+    /// </summary>
+    public static double? Power(JsonElement obj, string name)
+        => Number(obj, name) is { } v && v is > short.MaxValue and <= ushort.MaxValue && v == Math.Floor(v) ? v - 65536 : Number(obj, name);
 
     public static double? Number(JsonElement obj, string name)
     {
